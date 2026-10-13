@@ -1,0 +1,6 @@
+# Runtime
+PyYAML>=6.0
+# Optional: run the SUT on real LangGraph (otherwise its built-in equivalent runner is used)
+langgraph>=0.2
+# Dev
+pytest>=8

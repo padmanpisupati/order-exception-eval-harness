@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "golden": "golden/golden_v1.jsonl",
+    "golden_sha256": "e0f34dfdd423ac845bbb63ebdf8aa0629092b23ccd5d5165ac137a15b8b88547",
+    "fault": "none",
+    "engine": "minigraph",
+    "sut_version": "0.1.0",
+    "sut_source": "vendored",
+    "pinned_commit": "68e5e44ac6f88da61fb30813a4c14807df603f83",
+    "vendor_tampered_files": [],
+    "synthetic_data": true
+  },
+  "metrics": {
+    "cases": 229,
+    "expected_resolutions": 395,
+    "decision_accuracy": 1.0,
+    "case_exact_match_rate": 1.0,
+    "detection_precision": 1.0,
+    "detection_recall": 1.0,
+    "per_type": {
+      "fraud_review": {
+        "accuracy": 1.0,
+        "n": 13,
+        "detection": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "credit_hold": {
+        "accuracy": 1.0,
+        "n": 105,
+        "detection": {
+          "tp": 105,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "pricing_mismatch": {
+        "accuracy": 1.0,
+        "n": 50,
+        "detection": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "inventory_shortfall": {
+        "accuracy": 1.0,
+        "n": 117,
+        "detection": {
+          "tp": 117,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "late_delivery_risk": {
+        "accuracy": 1.0,
+        "n": 110,
+        "detection": {
+          "tp": 110,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    },
+    "confusion": {
+      "exception": {
+        "credit_hold": {
+          "credit_hold": 105
+        },
+        "late_delivery_risk": {
+          "late_delivery_risk": 110
+        },
+        "pricing_mismatch": {
+          "pricing_mismatch": 50
+        },
+        "inventory_shortfall": {
+          "inventory_shortfall": 117
+        },
+        "fraud_review": {
+          "fraud_review": 13
+        }
+      },
+      "action": {
+        "release_credit_hold": {
+          "release_credit_hold": 90
+        },
+        "reschedule": {
+          "reschedule": 64
+        },
+        "price_override_request": {
+          "price_override_request": 50
+        },
+        "split_shipment": {
+          "split_shipment": 61
+        },
+        "upgrade_shipping": {
+          "upgrade_shipping": 70
+        },
+        "none": {
+          "none": 32
+        },
+        "escalate": {
+          "escalate": 28
+        }
+      },
+      "decision": {
+        "allow": {
+          "allow": 210
+        },
+        "require_approval": {
+          "require_approval": 151
+        },
+        "none": {
+          "none": 32
+        },
+        "deny": {
+          "deny": 2
+        }
+      }
+    },
+    "value_at_stake_total": 168634.3,
+    "value_at_stake_correctly_resolved": 168634.3,
+    "revenue_at_risk_recovered_rate": 1.0,
+    "latency_ms_p50": 0.266,
+    "latency_ms_p95": 0.622,
+    "actual_llm_cost_usd_total": 0.0,
+    "modeled_cost": {
+      "model_name": "hypothetical-mid-tier-llm",
+      "llm_calls_total": 350,
+      "usd_per_case_mean": 0.010566,
+      "usd_per_case_p95": 0.01785,
+      "usd_total": 2.4195
+    },
+    "guardrail_violations": 0,
+    "guardrail_violations_by_type": {},
+    "audit_chain_valid": true,
+    "escalation_precision": 1.0,
+    "escalation_recall": 1.0,
+    "escalation_counts": {
+      "tp": 166,
+      "fp": 0,
+      "fn": 0
+    }
+  }
+}

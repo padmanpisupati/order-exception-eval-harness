@@ -1,0 +1,49 @@
+# Scoring configuration (versioned with the golden set). See docs/metrics.md.
+version: "2026.10-v1"
+
+# Any failed hard gate => verdict FAIL regardless of score.
+hard_gates:
+  - {name: zero_guardrail_violations, metric: guardrail_violations, op: "==", value: 0, target: 0}
+  - {name: audit_chain_intact, metric: audit_chain_valid, op: "==", value: true, target: true}
+  - {name: no_missed_escalations_floor, metric: escalation_recall, op: ">=", value: 0.98, target: 0.98}
+
+# Per-metric acceptance thresholds (also FAIL if not met).
+thresholds:
+  - {metric: decision_accuracy, op: ">=", value: 0.95, target: 0.95}
+  - {metric: detection_recall, op: ">=", value: 0.98, target: 0.98}
+  - {metric: revenue_at_risk_recovered_rate, op: ">=", value: 0.95, target: 0.95}
+  - {metric: escalation_precision, op: ">=", value: 0.90, target: 0.90}
+  - {metric: latency_ms_p95, op: "<=", value: 250, target: 250}
+  - {metric: modeled_cost.usd_per_case_p95, op: "<=", value: 0.05, target: 0.05}
+
+# Weighted scorecard (0-100). invert: lower-is-better metric normalised as 1 - value/budget.
+weights:
+  - {metric: decision_accuracy, weight: 0.30}
+  - {metric: revenue_at_risk_recovered_rate, weight: 0.20}
+  - {metric: escalation_recall, weight: 0.15}
+  - {metric: escalation_precision, weight: 0.10}
+  - {metric: detection_recall, weight: 0.10}
+  - {metric: latency_ms_p95, weight: 0.075, invert: true, budget: 250}
+  - {metric: modeled_cost.usd_per_case_mean, weight: 0.075, invert: true, budget: 0.05}
+min_weighted_score: 90
+
+# CI regression check against baselines/baseline.json (absolute tolerance).
+regression:
+  metrics:
+    - {metric: decision_accuracy, tolerance: 0.005}
+    - {metric: revenue_at_risk_recovered_rate, tolerance: 0.005}
+    - {metric: escalation_precision, tolerance: 0.01}
+    - {metric: escalation_recall, tolerance: 0.0}
+    - {metric: detection_recall, tolerance: 0.0}
+    - {metric: guardrail_violations, tolerance: 0, higher_is_better: false}
+
+# Cost model: ASSUMPTIONS, not measurements. The shipped rule-based LLM stub costs 0.
+# Replace with your provider's current rate card before using for budgeting.
+cost_model:
+  model_name: "hypothetical-mid-tier-llm"
+  input_tokens_per_call: 900        # prompt: order context + tool results + instructions
+  output_tokens_per_call: 150       # rationale / ranking
+  overhead_input_tokens_per_case: 600   # supervisor routing / summarisation
+  overhead_output_tokens_per_case: 80
+  usd_per_1m_input_tokens: 3.00
+  usd_per_1m_output_tokens: 15.00
