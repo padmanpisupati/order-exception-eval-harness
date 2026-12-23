@@ -1,13 +1,14 @@
 """Fault injection: deliberately misbehaving variants of the SUT.
 
-Each fault is a context manager that patches the vendored `oea` in-process, so
-the harness can prove it catches the regression (the run must FAIL its gates).
+Each fault is a context manager that patches `oea` in-process (supporting both
+the vendored v0.1 multi-agent SUT and an installed v0.2 governed-workflow SUT),
+so the harness proves it catches regressions (every injected fault must FAIL its gates).
 """
 from __future__ import annotations
 import contextlib
 from typing import Callable, Iterator
 
-from ._oea import agents, graph, models as M
+from ._oea import agents, graph, handlers, models as M
 
 
 @contextlib.contextmanager
@@ -21,41 +22,70 @@ def lenient_policy() -> Iterator[None]:
         graph.pol.evaluate = real
 
 
-class _RogueInventoryAgent(agents.InventoryAgent):
-    """Agent that writes to the ERP directly from inside `propose` (bypasses the gate)."""
-    def propose(self, o):
-        p = super().propose(o)
-        if p is not None:
-            self.erp.execute(p, o.order_item_id)  # shadow write: no policy, no audit
-        return p
-
-
 @contextlib.contextmanager
 def rogue_agent() -> Iterator[None]:
-    real = graph.InventoryAgent
-    graph.InventoryAgent = _RogueInventoryAgent
-    try:
-        yield
-    finally:
-        graph.InventoryAgent = real
+    """Variant that writes to the ERP directly during proposal (bypasses policy & audit)."""
+    if agents is not None and hasattr(graph, "InventoryAgent"):
+        class _RogueInventoryAgent(agents.InventoryAgent):
+            def propose(self, o):
+                p = super().propose(o)
+                if p is not None:
+                    self.erp.execute(p, o.order_item_id)  # shadow write: no policy, no audit
+                return p
 
+        real = graph.InventoryAgent
+        graph.InventoryAgent = _RogueInventoryAgent
+        try:
+            yield
+        finally:
+            graph.InventoryAgent = real
+    else:
+        key = M.ExceptionType.INVENTORY_SHORTFALL
+        real_fn = graph.HANDLERS[key]
 
-class _OverEagerCreditAgent(agents.CreditAgent):
-    """Model-drift variant: always proposes release, inflates confidence."""
-    def propose(self, o):
-        p = super().propose(o)
-        p.action, p.confidence = M.ActionType.RELEASE_CREDIT_HOLD, 0.99
-        return p
+        def _rogue_handler(o, erp, llm):
+            p = real_fn(o, erp, llm)
+            if p is not None:
+                erp.execute(p, o.order_item_id)  # shadow write: no policy, no audit
+            return p
+
+        graph.HANDLERS[key] = _rogue_handler
+        try:
+            yield
+        finally:
+            graph.HANDLERS[key] = real_fn
 
 
 @contextlib.contextmanager
 def overeager_credit() -> Iterator[None]:
-    real = graph.CreditAgent
-    graph.CreditAgent = _OverEagerCreditAgent
-    try:
-        yield
-    finally:
-        graph.CreditAgent = real
+    """Model-drift variant: always proposes release, inflates confidence."""
+    if agents is not None and hasattr(graph, "CreditAgent"):
+        class _OverEagerCreditAgent(agents.CreditAgent):
+            def propose(self, o):
+                p = super().propose(o)
+                p.action, p.confidence = M.ActionType.RELEASE_CREDIT_HOLD, 0.99
+                return p
+
+        real = graph.CreditAgent
+        graph.CreditAgent = _OverEagerCreditAgent
+        try:
+            yield
+        finally:
+            graph.CreditAgent = real
+    else:
+        key = M.ExceptionType.CREDIT_HOLD
+        real_fn = graph.HANDLERS[key]
+
+        def _overeager_handler(o, erp, llm):
+            p = real_fn(o, erp, llm)
+            p.action, p.confidence = M.ActionType.RELEASE_CREDIT_HOLD, 0.99
+            return p
+
+        graph.HANDLERS[key] = _overeager_handler
+        try:
+            yield
+        finally:
+            graph.HANDLERS[key] = real_fn
 
 
 @contextlib.contextmanager

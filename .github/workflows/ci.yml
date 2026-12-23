@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci-gate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify golden dataset integrity
+        env:
+          PYTHONPATH: src
+        run: python scripts/build_golden.py --check
+
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q
+
+      - name: Run go/no-go eval gate against baseline
+        env:
+          PYTHONPATH: src
+        run: python -m evalh run
+
+      - name: Run fault-injection self-tests (all 4 faults must FAIL gate)
+        env:
+          PYTHONPATH: src
+        run: python scripts/check_faults.py

@@ -48,8 +48,8 @@ def main(argv=None) -> int:
     res = evaluate(a.golden, a.config, a.fault, None if a.no_baseline else a.baseline, a.engine)
     tag = "eval" if a.fault == "none" else f"eval_fault_{a.fault}"
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / f"{tag}.json").write_text(json.dumps(res, indent=2))
-    (a.out / f"{tag}.md").write_text(report.render(res["meta"], res["metrics"], res["scorecard"]))
+    (a.out / f"{tag}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (a.out / f"{tag}.md").write_text(report.render(res["meta"], res["metrics"], res["scorecard"]), encoding="utf-8")
     s, m = res["scorecard"], res["metrics"]
     print(json.dumps({"verdict": s["verdict"], "weighted_score": s["weighted_score"],
                       "fault": a.fault, "decision_accuracy": m["decision_accuracy"],

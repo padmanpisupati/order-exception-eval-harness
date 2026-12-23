@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" role="img" aria-label="Order Exception Eval Harness Architecture">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 12; }
+      .box { fill: #0f172a; stroke: #475569; stroke-width: 1.25; rx: 8; }
+      .accent { fill: #172554; stroke: #3b82f6; stroke-width: 1.5; rx: 8; }
+      .guard { fill: #052e16; stroke: #22c55e; stroke-width: 1.5; rx: 8; }
+      .danger { fill: #450a0a; stroke: #ef4444; stroke-width: 1.5; rx: 8; }
+      .title { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #94a3b8; }
+      .sec { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #60a5fa; letter-spacing: 0.08em; }
+      .h { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #f1f5f9; }
+      .p { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #cbd5e1; }
+      .line { stroke: #64748b; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .line-green { stroke: #22c55e; stroke-width: 2; fill: none; marker-end: url(#arrow-green); }
+      .line-red { stroke: #ef4444; stroke-width: 1.8; fill: none; marker-end: url(#arrow-red); }
+      .lbl { font: 600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #94a3b8; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="980" height="390" rx="14" />
+  <text x="28" y="36" class="title">Order Exception Eval Harness (CAB-Style Go/No-Go Release Gate)</text>
+  <text x="28" y="56" class="subtitle">Replays 229 frozen golden cases · Scores from the audit trail &amp; ERP write log · Hard gates before blended score · Supports v0.1 &amp; v0.2 SUT</text>
+
+  <!-- Col 1: Golden & Faults -->
+  <rect class="panel" x="28" y="84" width="205" height="206" />
+  <text x="44" y="106" class="sec">1. FROZEN BENCHMARK</text>
+  <rect class="accent" x="44" y="120" width="173" height="72" />
+  <text x="55" y="141" class="h">Golden Set v1</text>
+  <text x="55" y="158" class="p">229 cases · 395 resolutions</text>
+  <text x="55" y="173" class="p">24 adversarial edge cases</text>
+  <rect class="danger" x="44" y="204" width="173" height="70" />
+  <text x="55" y="225" class="h">4 Fault Injectors</text>
+  <text x="55" y="242" class="p">lenient_policy · rogue_agent</text>
+  <text x="55" y="257" class="p">overeager_credit · tamper</text>
+
+  <!-- Col 2: SUT -->
+  <rect class="panel" x="263" y="84" width="215" height="206" />
+  <text x="279" y="106" class="sec">2. SYSTEM UNDER TEST</text>
+  <rect class="box" x="279" y="120" width="183" height="72" />
+  <text x="291" y="141" class="h">Isolated Replay</text>
+  <text x="291" y="158" class="p">v0.1 Multi-Agent (pinned)</text>
+  <text x="291" y="173" class="p">or v0.2 Governed Workflow</text>
+  <rect class="box" x="279" y="204" width="183" height="70" />
+  <text x="291" y="225" class="h">Dual Evidence Logs</text>
+  <text x="291" y="242" class="p">Hash-chained audit log</text>
+  <text x="291" y="257" class="p">+ Mock ERP write log</text>
+
+  <!-- Col 3: Extractor & Metrics -->
+  <rect class="panel" x="508" y="84" width="205" height="206" />
+  <text x="524" y="106" class="sec">3. AUDIT EXTRACTOR</text>
+  <rect class="box" x="524" y="120" width="173" height="72" />
+  <text x="535" y="141" class="h">Trust Logs, Not Agents</text>
+  <text x="535" y="158" class="p">Catches shadow writes</text>
+  <text x="535" y="173" class="p">Verifies hash chain</text>
+  <rect class="box" x="524" y="204" width="173" height="70" />
+  <text x="535" y="225" class="h">6 Enterprise KPIs</text>
+  <text x="535" y="242" class="p">Accuracy · RaR recovered</text>
+  <text x="535" y="257" class="p">Esc P/R · Cost · Latency</text>
+
+  <!-- Col 4: Scorer Gate -->
+  <rect class="panel" x="743" y="84" width="209" height="206" />
+  <text x="759" y="106" class="sec">4. RELEASE GATE</text>
+  <rect class="guard" x="759" y="120" width="177" height="72" />
+  <text x="771" y="141" class="h">PASS (exit 0)</text>
+  <text x="771" y="158" class="p">0 violations · Recall ≥ 0.98</text>
+  <text x="771" y="173" class="p">No baseline regression</text>
+  <rect class="danger" x="759" y="204" width="177" height="70" />
+  <text x="771" y="225" class="h">FAIL (exit 1)</text>
+  <text x="771" y="242" class="p">Blocks PR / CAB release</text>
+  <text x="771" y="257" class="p">Even if blended score high</text>
+
+  <!-- Bottom Bar -->
+  <rect class="accent" x="28" y="310" width="924" height="56" />
+  <text x="46" y="335" class="h">Governance Rule: Hard Gates → Thresholds → Baseline Regression Diff → Weighted Score</text>
+  <text x="46" y="353" class="p">Safety is never averaged away: rogue_agent (98.4 score, 85 violations) and audit_tamper (98.4 score, broken chain) both hard-FAIL CI.</text>
+
+  <!-- Arrows -->
+  <path class="line" d="M 233 156 L 261 156" />
+  <path class="line-red" d="M 233 238 L 261 238" />
+  <path class="line" d="M 478 188 L 506 188" />
+  <path class="line-green" d="M 713 156 L 741 156" />
+  <path class="line-red" d="M 713 238 L 741 238" />
+</svg>

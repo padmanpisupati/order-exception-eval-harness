@@ -26,7 +26,7 @@ def extract(records: list[dict]) -> tuple[list[dict], list[dict]]:
                     "status": "cleared_on_check"})
     for r in records:
         ev, pl = r["event"], r["payload"]
-        if ev == "route":
+        if ev in ("route", "dispatch"):
             cur, prop, pol, approved = pl["exception"], None, None, False
         elif ev == "no_action":
             flush_none(cur)
